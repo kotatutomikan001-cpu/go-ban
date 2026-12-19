@@ -54,9 +54,12 @@ function sPassword(){const my=stage;shell('4. パスワード再設定','新し�
  const allRules=[['8文字以上',v=>v.length>=8],['数字を含む',v=>/\d/.test(v)],['大文字を含む',v=>/[A-Z]/.test(v)],['記号を含む',v=>/[^A-Za-z0-9]/.test(v)],['「BAN」を含む',v=>v.includes('BAN')],['数字の合計が10',v=>[...v].filter(c=>/\d/.test(c)).reduce((a,c)=>a+ +c,0)===10]];
  const rules=allRules.slice(0,3+Math.round(D()*3));const draw=()=>{$('rules').innerHTML=rules.map(([t,f])=>(f($('pw').value)?'✅ ':'⬜ ')+t).join('<br>')};$('pw').oninput=draw;draw();
  $('ok').onclick=()=>rules.every(([,f])=>f($('pw').value))?goNext(my):fail('条件を満たしていません。上の条件をすべて満たしてください。')}
-function sTerms(){const my=stage;shell('5. 利用規約','最後まで読んでから同意してください。スクロールは本人の意思を尊重します。','<div class="scrollbox" id="sb"></div><p class="center"><button id="disagree" class="pink" disabled>同意しない</button></p><p class="center"><button id="agree" class="ghost" disabled>同意する</button></p>');
- $('sb').innerHTML=Array.from({length:25+Math.round(D()*45)},(_,i)=>`第${i+1}条　運営は、運営の判断により、判断を変更する判断を行う場合があります。<br>`).join('')+'<b>―― 以上です。お疲れさまでした。</b>';
- $('sb').onscroll=e=>{const s=e.target;if(s.scrollTop+s.clientHeight>s.scrollHeight-8){$('agree').disabled=false;$('disagree').disabled=false}};
+function sTerms(){const my=stage;shell('5. 利用規約','最後まで読んでから同意してください。スクロールは本人の意思を尊重します。','<div class="scrollbox" id="sb" style="height:340px"></div>');
+ const n=25+Math.round(D()*45);
+ $('sb').innerHTML=Array.from({length:n},(_,i)=>`第${i+1}条　運営は、運営の判断により、判断を変更する判断を行う場合があります。<br>`).join('')
+ +'<p class="center" style="margin:28px 0"><button id="disagree" class="pink">同意しない</button></p>'
+ +Array.from({length:18+Math.round(D()*20)},(_,i)=>`補足${i+1}　なお、同意に関する確認は、確認の確認をもって確認とみなす場合があります。<br>`).join('')
+ +'<p class="center" style="margin:28px 0"><button id="agree" class="ghost">同意する</button></p><b>―― 以上です。お疲れさまでした。</b>';
  $('disagree').onclick=()=>{fails++;clearInterval(limitTimer);cleanup();advancingFor=my;$('limitLabel').textContent='';C.innerHTML='<div class="center"><div class="big">🚫</div><h2>同意しませんでした</h2><p class="desc">審査は最初からやり直しになります。</p>'+(debugSingle?'<button onclick="debugMenu()">ミニゲーム一覧へ戻る</button>':'<button onclick="restartSame()">最初からやり直す</button>')+'</div>';setMsg('')};
  $('agree').onclick=()=>goNext(my)}
 function sQueue(){const my=stage;let n=64+Math.round(D()*128);shell('6. サポート待機列','順番が来るまで「接続を維持」し続けてください。0になったら次へ進みます。','<div class="queue" id="q">'+n+'</div><p class="center"><button id="keep">接続を維持する</button></p>');
