@@ -59,7 +59,9 @@ function sTerms(){const my=stage;shell('5. 利用規約','最後まで読んで�
  $('sb').innerHTML=Array.from({length:n},(_,i)=>`第${i+1}条　運営は、運営の判断により、判断を変更する判断を行う場合があります。<br>`).join('')
  +'<p class="center" style="margin:28px 0"><button id="disagree" class="pink">同意しない</button></p>'
  +Array.from({length:18+Math.round(D()*20)},(_,i)=>`補足${i+1}　なお、同意に関する確認は、確認の確認をもって確認とみなす場合があります。<br>`).join('')
- +'<p class="center" style="margin:28px 0"><button id="agree" class="ghost">同意する</button></p><b>―― 以上です。お疲れさまでした。</b>';
+ +'<p class="center" style="margin:28px 0"><button id="agree" class="ghost">同意する</button></p>'
+ +'<div style="height:300px"></div>'
+ +Array.from({length:12},(_,i)=>`追記${i+1}　本規約の解釈に疑義が生じた場合、疑義そのものが規約の一部とみなされます。<br>`).join('')+'<b>―― 以上です。お疲れさまでした。</b>';
  $('disagree').onclick=()=>{fails++;clearInterval(limitTimer);cleanup();advancingFor=my;$('limitLabel').textContent='';C.innerHTML='<div class="center"><div class="big">🚫</div><h2>同意しませんでした</h2><p class="desc">審査は最初からやり直しになります。</p>'+(debugSingle?'<button onclick="debugMenu()">ミニゲーム一覧へ戻る</button>':'<button onclick="restartSame()">最初からやり直す</button>')+'</div>';setMsg('')};
  $('agree').onclick=()=>goNext(my)}
 function sQueue(){const my=stage;let n=64+Math.round(D()*128);shell('6. サポート待機列','順番が来るまで「接続を維持」し続けてください。0になったら次へ進みます。','<div class="queue" id="q">'+n+'</div><p class="center"><button id="keep">接続を維持する</button></p>');
