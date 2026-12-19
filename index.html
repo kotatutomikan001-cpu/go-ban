@@ -7,23 +7,23 @@ h2{margin:4px 0 8px;font-size:25px}.desc{color:#c6cee8;line-height:1.6}.stage{mi
 button{font:inherit;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:0;border-radius:12px;padding:13px 20px;background:#4da3ff;color:white;font-weight:800;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.ghost{background:#2a3352;color:#dbe4ff}button.pink{background:#ff5ca8}button:disabled{opacity:.45}
 input,textarea{width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid #4a5988;background:#0f1424;color:#fff;margin:7px 0}
 .msg{min-height:28px;color:#ffd166;font-weight:700;margin-top:12px}.center{text-align:center}.big{font-size:64px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{height:92px;font-size:42px;background:#252e4d;border:3px solid transparent}.tile.sel{border-color:#4da3ff;background:#314a7d}
-.flee{position:absolute;transition:left .16s,top .16s}.fakeRow{display:flex;flex-wrap:wrap;gap:9px}.fakeRow button{background:#2a3352}.fakeRow button.real{background:#2a3352}
+.flee{position:absolute;transition:left .16s,top .16s}.fakeRow{display:flex;flex-wrap:wrap;gap:9px}.fakeRow button{background:#2a3352;width:132px;height:52px;padding:0;display:grid;place-items:center}.fakeRow button.real{background:#2a3352}
 .scrollbox{height:230px;overflow:auto;background:#0f1424;border:1px solid #4a5988;border-radius:12px;padding:14px;line-height:2;color:#c6cee8}
 .timing{height:54px;background:#0b0e17;border-radius:14px;position:relative;overflow:hidden;border:1px solid #4a5988}.zone{position:absolute;top:0;bottom:0;background:#35d07f88}.needle{position:absolute;top:0;bottom:0;width:6px;background:#ffd166}
 .queue{font-size:76px;font-weight:900;text-align:center;margin:28px}.sliderWrap{padding:30px 4px}input[type=range]{padding:0}
 .pieces{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.piece{width:76px;height:76px;font-size:38px;background:#252e4d}.slot{width:110px;height:110px;border:3px dashed #6879ad;border-radius:16px;display:grid;place-items:center;font-size:48px;margin:18px auto}
-.kbd{background:#0b0e17;padding:2px 8px;border-radius:6px;border:1px solid #4a5988}.hidden{display:none}.result{font-size:22px;line-height:1.7}
+.kbd{background:#0b0e17;padding:2px 8px;border-radius:6px;border:1px solid #4a5988}.hidden{display:none}.chat{display:flex;flex-direction:column;gap:9px;max-height:300px;overflow:auto;padding:4px}.bubble{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.5}.op{align-self:flex-start;background:#2a3352;border-bottom-left-radius:4px}.me{align-self:flex-end;background:#4da3ff;color:#fff;border-bottom-right-radius:4px}.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}.choices button{background:#2a3352;text-align:left}.result{font-size:22px;line-height:1.7}
 @media(max-width:480px){.card{padding:14px;min-height:560px}.tile{height:80px}}
-</style></head><body><main id="app"><header><h1>誤BAN解除が通らない</h1><div class="sub">その異議申し立て、送信ボタンまで辿り着けると思ってない？</div></header>
+</style></head><body><main id="app"><header><h1>誤BAN解除が通らない</h1><div class="sub">配信チャンネルをとりかえせ！</div></header>
 <section class="card"><div class="top"><span id="stageLabel">受付前</span><span id="limitLabel"></span><span id="timeLabel">0.0秒</span></div><div class="bar"><div class="fill" id="fill"></div></div><div id="content"></div><div class="msg" id="msg"></div></section>
-<p class="sub center">全24種類からランダムに12手続き・制限時間を過ぎると最初からやり直し</p></main>
+<p class="sub center">全25種類からランダムに12手続き・制限時間を過ぎると最初からやり直し</p></main>
 <script>
 const $=id=>document.getElementById(id), C=$('content'), M=$('msg');
-let stage=-1,start=0,timer=null,fails=0,cleanups=[],advancingFor=-1,limitTimer=null,deadline=0;const baseLimit=new Map([[sRobot,20],[sCaptcha,25],[sForm,60],[sPassword,60],[sTerms,40],[sQueue,35],[sEvidence,25],[sTiming,30],[sFake,25],[sType,45],[sSlider,25],[sFinal,30],[sMole,30],[sMemory,45],[sOdd,15],[sTarget,30],[sMath,30],[sOrder,30],[sReaction,20],[sBalance,30],[sStars,25],[sCode,30],[sHold,20],[sSort,30]]);
-const allStages=[sRobot,sCaptcha,sForm,sPassword,sTerms,sQueue,sEvidence,sTiming,sFake,sType,sSlider,sFinal,sMole,sMemory,sOdd,sTarget,sMath,sOrder,sReaction,sBalance,sStars,sCode,sHold,sSort];let stages=allStages.slice(0,12);const D=()=>Math.max(0,Math.min(1,stage/11));const stageRank=new Map([[sOdd,1],[sCaptcha,2],[sMath,3],[sCode,4],[sSort,5],[sOrder,6],[sStars,7],[sForm,8],[sTerms,9],[sRobot,10],[sFake,11],[sType,12],[sPassword,13],[sHold,14],[sReaction,15],[sEvidence,16],[sTarget,17],[sMole,18],[sQueue,19],[sSlider,20],[sMemory,21],[sBalance,22],[sTiming,23],[sFinal,24]]);
+let debugSingle=false,debugStage=7;let stage=-1,start=0,timer=null,fails=0,cleanups=[],advancingFor=-1,limitTimer=null,deadline=0;const baseLimit=new Map([[sRobot,20],[sCaptcha,25],[sForm,60],[sPassword,60],[sTerms,40],[sQueue,35],[sEvidence,25],[sTiming,30],[sFake,25],[sType,45],[sSlider,25],[sFinal,30],[sMole,30],[sMemory,45],[sOdd,15],[sTarget,30],[sMath,30],[sOrder,30],[sReaction,20],[sBalance,30],[sStars,25],[sCode,30],[sHold,20],[sSort,30],[sChat,50]]);
+const allStages=[sRobot,sCaptcha,sForm,sPassword,sTerms,sQueue,sEvidence,sTiming,sFake,sType,sSlider,sFinal,sMole,sMemory,sOdd,sTarget,sMath,sOrder,sReaction,sBalance,sStars,sCode,sHold,sSort,sChat];let stages=allStages.slice(0,12);const D=()=>Math.max(0,Math.min(1,stage/11));const stageRank=new Map([[sOdd,1],[sCaptcha,2],[sMath,3],[sCode,4],[sSort,5],[sOrder,6],[sStars,7],[sForm,8],[sTerms,9],[sRobot,10],[sFake,11],[sType,12],[sPassword,13],[sHold,14],[sReaction,15],[sEvidence,16],[sTarget,17],[sMole,18],[sQueue,19],[sSlider,20],[sMemory,21],[sBalance,22],[sTiming,23],[sFinal,24],[sChat,13]]);
 function cleanup(){cleanups.forEach(f=>f());cleanups=[]}
 function setMsg(t=''){M.textContent=t}
-function shell(title,desc,html){title=title.replace(/^\d+\.\s*/,(stage+1)+'. ');C.innerHTML=`<h2>${title}</h2><div class="desc">${desc}</div><div class="stage">${html}</div>`;setMsg('')}
+function shell(title,desc,html){title=debugSingle?title:title.replace(/^\d+\.\s*/,(stage+1)+'. ');C.innerHTML=`<h2>${title}</h2><div class="desc">${desc}</div><div class="stage">${html}</div>`;setMsg('')}
 function goNext(from){if(from!==stage||advancingFor===stage)return;advancingFor=stage;next()}
 function next(){cleanup();clearInterval(limitTimer);stage++;$('fill').style.width=(stage/stages.length*100)+'%';
  if(stage>=stages.length)return finish();
@@ -32,11 +32,11 @@ function next(){cleanup();clearInterval(limitTimer);stage++;$('fill').style.widt
  const tick=()=>{const left=Math.max(0,(deadline-Date.now())/1000);$('limitLabel').textContent='残り '+left.toFixed(1)+'秒';$('limitLabel').style.color=left<5?'#ff6b81':'#ffd166';if(left<=0)timeUp()};
  tick();limitTimer=setInterval(tick,100);stages[stage]();}
 function timeUp(){clearInterval(limitTimer);cleanup();advancingFor=stage;fails++;$('limitLabel').textContent='時間切れ';
- C.innerHTML='<div class="center"><div class="big">⏰</div><h2>時間切れです</h2><p class="desc">審査は最初からやり直しになります。<br>同じ12手続きで再挑戦します。</p><button onclick="restartSame()">最初からやり直す</button></div>';setMsg('')}
+ C.innerHTML='<div class="center"><div class="big">⏰</div><h2>時間切れです</h2><p class="desc">審査は最初からやり直しになります。<br>同じ12手続きで再挑戦します。</p>'+(debugSingle?'<button onclick="debugMenu()">ミニゲーム一覧へ戻る</button>':'<button onclick="restartSame()">最初からやり直す</button>')+'</div>';setMsg('')}
 function restartSame(){stage=-1;advancingFor=-1;next()}
 function fail(t){fails++;setMsg(t)}
-function startGame(){stages=[...allStages].sort(()=>Math.random()-.5).slice(0,12).map(f=>[f,stageRank.get(f)+Math.random()*3]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);stage=-1;advancingFor=-1;fails=0;start=Date.now();clearInterval(timer);timer=setInterval(()=>$('timeLabel').textContent=((Date.now()-start)/1000).toFixed(1)+'秒',100);next()}
-function title(){cleanup();$('stageLabel').textContent='受付前';$('fill').style.width='0';C.innerHTML=`<div class="center"><div class="big">🚫</div><h2>アカウントが停止されています</h2><p class="desc">理由：規約違反の疑い<br>心当たり：ありません<br><br>異議申し立てフォームは、なぜかプレイヤーの手助けなしには送信できません。</p><button onclick="startGame()">異議申し立てを開始する</button></div>`;setMsg('')}
+function startGame(){debugSingle=false;stages=[...allStages].sort(()=>Math.random()-.5).slice(0,12).map(f=>[f,stageRank.get(f)+Math.random()*3]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);stage=-1;advancingFor=-1;fails=0;start=Date.now();clearInterval(timer);timer=setInterval(()=>$('timeLabel').textContent=((Date.now()-start)/1000).toFixed(1)+'秒',100);next()}
+function title(){cleanup();$('stageLabel').textContent='受付前';$('fill').style.width='0';C.innerHTML=`<div class="center"><div class="big">🚫</div><h2>アカウントが停止されています</h2><p class="desc">理由：規約違反の疑い<br>心当たり：ありません<br><br>異議申し立てフォームは、なぜかプレイヤーの手助けなしには送信できません。</p><button onclick="startGame()">異議申し立てを開始する</button><p><button class="ghost" onclick="debugMenu()">デバッグモード</button></p></div>`;setMsg('')}
 function sRobot(){const my=stage;shell('1. 本人確認','「私はロボットではありません」にチェックしてください。チェックボックスは少し人見知りです。','<button id="box" class="flee" style="left:20px;top:80px;background:#fff;color:#222">☐ 私はロボットではありません</button>');
  let n=0;const need=3+Math.round(D()*5);const b=$('box');b.onclick=()=>{n++;if(n<need){b.style.left=Math.random()*Math.max(0,b.parentElement.clientWidth-b.offsetWidth)+'px';b.style.top=Math.random()*220+'px';fail(n===need-1?'あと1回！':['あっ、逃げた','本人確認を拒否しています','チェックボックスが警戒中','まだ逃げます'][Math.floor(Math.random()*4)])}else{b.textContent='☑ 私はロボットではありません';setTimeout(()=>goNext(my),450)}}}
 function sCaptcha(){const my=stage;const sig=2+Math.round(D()*2);const items=['🚗','🍎','🐸','🚲','🌙','🍰','🐢','⭐','🍩'].sort(()=>Math.random()-.5);const ans=new Set();while(ans.size<sig)ans.add(Math.floor(Math.random()*9));ans.forEach(i=>items[i]='🚦');shell('2. 画像認証','信号機が写っているマスをすべて選んでください。','<div class="grid">'+items.map((x,i)=>`<button class="tile" data-i="${i}">${x}</button>`).join('')+'</div><p class="center"><button id="ok">確認</button></p>');
@@ -71,7 +71,7 @@ function sTiming(){const my=stage;shell('8. 送信タイミング','針が緑の
  $('hit').onclick=()=>{if(pos>=z&&pos<=z+zw){score++;$('score').textContent=`成功 ${score} / ${need}`;z=10+Math.random()*(80-zw);place();if(score>=need)setTimeout(()=>goNext(my),350)}else fail('タイミングがずれました。送信は保留されました。')}}
 function sFake(){const my=stage;shell('9. 本物の送信ボタン','本物の送信ボタンは1つだけです。表示が正確に「送信する」のものを探してください。','<div class="fakeRow" id="row"></div>');
  const cnt=6+Math.round(D()*12);const variants=D()<.4?['送金する','送信した','送る','送信スル','送付する','送達する']:D()<.75?['送言する','送進する','送信しる','送信すろ','送侵する','送真する']:['送伸する','送神する','送真する','送親する','送新する','送針する'];
- const labels=Array.from({length:cnt},(_,i)=>variants[i%variants.length]);const real=Math.floor(Math.random()*cnt);labels[real]='送信する';
+ const labels=Array.from({length:cnt-1},(_,i)=>variants[i%variants.length]).sort(()=>Math.random()-.5);let real=Math.floor(Math.random()*cnt);if(real===window._lastFakePos)real=(real+1+Math.floor(Math.random()*(cnt-1)))%cnt;window._lastFakePos=real;labels.splice(real,0,'送信する');
  labels.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>i===real?goNext(my):fail(['それは広告でした','下書き保存でした','アンケートでした','閉じるボタンでした'][Math.floor(Math.random()*4)]);$('row').appendChild(b)});
  setMsg('色は全部同じです。漢字もよく見てください。')}
 function sType(){const my=stage;const phrase=['私は無実です','私は規約に違反していません','私は規約に違反しておらず誤って停止されています'][Math.min(2,Math.floor(D()*3))];shell('10. 誓約文の入力','次の文を正確に入力してください。コピー防止のため、たまに文字が入れ替わります。',`<p class="center" style="font-size:22px;font-weight:800">${phrase}</p><input id="t" name="appeal_oath_m8" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ここに入力"><button id="ok">誓約する</button>`);
@@ -123,7 +123,35 @@ function sSort(){const my=stage;shell('24. ファイル整理','小さいファ�
  const cnt=4+Math.round(D()*4);const sizes=[...new Set(Array.from({length:cnt*3},()=>2+Math.floor(Math.random()*900)))].slice(0,cnt);const files=Array.from({length:cnt},(_,i)=>['証拠'+String.fromCharCode(65+i),sizes[i]]).sort(()=>Math.random()-.5);let cur=0;const order=[...files].sort((a,b)=>a[1]-b[1]);
  files.forEach(([name,size])=>{const b=document.createElement('button');b.textContent=`📄 ${name}（${size}KB）`;b.onclick=()=>{if(order[cur][0]===name){b.disabled=true;cur++;if(cur===files.length)setTimeout(()=>goNext(my),300)}else fail('もっと小さいファイルがあります')};$('row').appendChild(b)})}
 
-function finish(){cleanup();clearInterval(timer);clearInterval(limitTimer);$('limitLabel').textContent='';$('fill').style.width='100%';$('stageLabel').textContent='審査完了';
+function sChat(){const my=stage;shell('25. オペレーターとのチャット','サポート担当者とチャットしています。審査が進む返信を選んでください。','<div class="chat" id="chat"></div><div class="choices" id="choices"></div>');
+ const rounds=[
+  ['こんにちは。どのようなご用件でしょうか？',['誤って停止されたと思うので、確認をお願いします','今すぐ解除してください','BANされる覚えしかありません']],
+  ['申し訳ありませんが、違反の詳細は開示できません。',['では、確認の手順だけでも教えてください','じゃあ諦めます','運営の住所を教えてください']],
+  ['停止前後の状況を示すものはありますか？',['配信アーカイブの該当時刻を提示できます','気合だけはあります','そちらで探してください']],
+  ['審査にはお時間をいただく場合があります。',['承知しました。よろしくお願いいたします','1分で終わらせてください','毎日催促します']]];
+ const need=2+Math.round(D()*2);let round=0;const chat=$('chat'),choices=$('choices');
+ const add=(t,cls)=>{const d=document.createElement('div');d.className='bubble '+cls;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight};
+ const ask=()=>{add('👤 オペレーター：'+rounds[round][0],'op');
+  const opts=rounds[round][1].map((t,i)=>[t,i===0]).sort(()=>Math.random()-.5);choices.innerHTML='';
+  opts.forEach(([t,ok])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{add(t,'me');choices.innerHTML='';
+   if(ok){round++;if(round>=need){add('👤 オペレーター：確認が取れました。審査へ進みます。','op');setTimeout(()=>goNext(my),800)}else setTimeout(ask,550)}
+   else{fail('オペレーターが困っています');setTimeout(()=>{add('👤 オペレーター：そのご要望にはお応えできません。','op');setTimeout(ask,550)},550)}};choices.appendChild(b)})};
+ ask()}
+
+const debugNames=[[sRobot,'本人確認（逃げるチェック）'],[sCaptcha,'画像認証'],[sForm,'申し立てフォーム'],[sPassword,'パスワード再設定'],[sTerms,'利用規約'],[sQueue,'サポート待機列'],[sEvidence,'証拠ファイル提出'],[sTiming,'送信タイミング'],[sFake,'本物の送信ボタン'],[sType,'誓約文の入力'],[sSlider,'審査スライダー'],[sFinal,'最終審査'],[sMole,'サポート担当を捕まえろ'],[sMemory,'認証コードを覚えろ'],[sOdd,'異変探し'],[sTarget,'送信アイコンを狙え'],[sMath,'計算認証'],[sOrder,'書類番号順'],[sReaction,'反応速度確認'],[sBalance,'審査バランス'],[sStars,'星を集めろ'],[sCode,'確認コード入力'],[sHold,'長押し確認'],[sSort,'ファイル整理'],[sChat,'オペレーターとのチャット']];
+function debugMenu(){cleanup();clearInterval(limitTimer);clearInterval(timer);debugSingle=true;$('stageLabel').textContent='デバッグモード';$('limitLabel').textContent='';$('fill').style.width='0';
+ C.innerHTML='<h2>デバッグモード</h2><div class="desc">プレイしたいミニゲームを選んでください。難易度を選んでからミニゲームを選んでください。</div><div class="choices" id="dbg"></div><p class="center"><button class="ghost" onclick="title()">タイトルへ戻る</button></p>';setMsg('');
+ [['序盤（やさしい）',0],['中盤',5],['終盤（むずかしい）',11]].forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.className=v===debugStage?'':'ghost';b.style.margin='0 4px';b.onclick=()=>{debugStage=v;debugMenu()};$('dbgd').appendChild(b)});
+ debugNames.forEach(([fn,name],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.onclick=()=>debugPlay(fn);$('dbg').appendChild(b)})}
+function debugPlay(fn){debugSingle=true;stages=[fn];stage=debugStage;advancingFor=-1;fails=0;start=Date.now();clearInterval(timer);timer=setInterval(()=>$('timeLabel').textContent=((Date.now()-start)/1000).toFixed(1)+'秒',100);
+ // stage=7 makes D() about 0.64; next() increments, so set stage to 7 then call the stage directly with limit handling
+ stage=debugStage;$('fill').style.width='0';$('stageLabel').textContent='デバッグ中';
+ const limit=Math.round((baseLimit.get(fn)||30)*(1.25-D()*.55));deadline=Date.now()+limit*1000;clearInterval(limitTimer);
+ const tick=()=>{const left=Math.max(0,(deadline-Date.now())/1000);$('limitLabel').textContent='残り '+left.toFixed(1)+'秒';$('limitLabel').style.color=left<5?'#ff6b81':'#ffd166';if(left<=0)timeUp()};
+ tick();limitTimer=setInterval(tick,100);fn()}
+
+function finish(){cleanup();clearInterval(timer);clearInterval(limitTimer);$('limitLabel').textContent='';
+ if(debugSingle){$('fill').style.width='100%';$('stageLabel').textContent='デバッグ完了';C.innerHTML='<div class="center"><div class="big">✅</div><h2>クリアしました</h2><p><button onclick="debugMenu()">ミニゲーム一覧へ戻る</button></p><p><button class="ghost" onclick="title()">タイトルへ戻る</button></p></div>';setMsg('');return}$('fill').style.width='100%';$('stageLabel').textContent='審査完了';
  const sec=((Date.now()-start)/1000).toFixed(1);
  C.innerHTML=`<div class="center"><div class="big">🎉</div><h2>誤BANが解除されました！</h2><p class="result">所要時間：${sec}秒<br>つまずき回数：${fails}回<br>判定：<b>${sec<90?'サポート対応の達人':sec<180?'無事に帰還':'よく耐えました'}</b></p><p class="desc">なお、解除と同時に新しい利用規約が届いています。</p><button onclick="startGame()">もう一度BANされる</button> <button class="ghost" onclick="shareResult(${sec},${fails})">結果を𝕏に投稿</button></div>`;setMsg('')}
 function shareResult(sec,f){const text=`『誤BAN解除が通らない』を${sec}秒・つまずき${f}回で突破しました！ #誤BAN解除が通らない`;open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank')}
