@@ -4,7 +4,7 @@
 .card{background:#1a2033;border:1px solid #39466e;border-radius:18px;padding:18px;box-shadow:0 16px 40px #0008;min-height:520px;position:relative;overflow:hidden}
 .top{display:flex;justify-content:space-between;gap:10px;color:#aeb9d6;font-size:14px}.bar{height:16px;background:#0b0e17;border-radius:99px;overflow:hidden;margin:10px 0 18px;border:1px solid #39466e}.fill{height:100%;width:0;background:linear-gradient(90deg,#4da3ff,#7c5cff,#ff5ca8);transition:width .4s}
 h2{margin:4px 0 8px;font-size:25px}.desc{color:#c6cee8;line-height:1.6}.stage{min-height:300px;margin-top:16px;position:relative}
-button{font:inherit;border:0;border-radius:12px;padding:13px 20px;background:#4da3ff;color:white;font-weight:800;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.ghost{background:#2a3352;color:#dbe4ff}button.pink{background:#ff5ca8}button:disabled{opacity:.45}
+button{font:inherit;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:0;border-radius:12px;padding:13px 20px;background:#4da3ff;color:white;font-weight:800;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.ghost{background:#2a3352;color:#dbe4ff}button.pink{background:#ff5ca8}button:disabled{opacity:.45}
 input,textarea{width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid #4a5988;background:#0f1424;color:#fff;margin:7px 0}
 .msg{min-height:28px;color:#ffd166;font-weight:700;margin-top:12px}.center{text-align:center}.big{font-size:64px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{height:92px;font-size:42px;background:#252e4d;border:3px solid transparent}.tile.sel{border-color:#4da3ff;background:#314a7d}
 .flee{position:absolute;transition:left .16s,top .16s}.fakeRow{display:flex;flex-wrap:wrap;gap:9px}.fakeRow button{background:#2a3352}.fakeRow button.real{background:#2a3352}
@@ -19,95 +19,97 @@ input,textarea{width:100%;font:inherit;padding:13px;border-radius:12px;border:1p
 <p class="sub center">全24種類からランダムに12手続き・失敗してもその場でリトライできます</p></main>
 <script>
 const $=id=>document.getElementById(id), C=$('content'), M=$('msg');
-let stage=-1,start=0,timer=null,fails=0,cleanups=[];
+let stage=-1,start=0,timer=null,fails=0,cleanups=[],advancingFor=-1;
 const allStages=[sRobot,sCaptcha,sForm,sPassword,sTerms,sQueue,sEvidence,sTiming,sFake,sType,sSlider,sFinal,sMole,sMemory,sOdd,sTarget,sMath,sOrder,sReaction,sBalance,sStars,sCode,sHold,sSort];let stages=allStages.slice(0,12);
 function cleanup(){cleanups.forEach(f=>f());cleanups=[]}
 function setMsg(t=''){M.textContent=t}
 function shell(title,desc,html){title=title.replace(/^\d+\.\s*/,(stage+1)+'. ');C.innerHTML=`<h2>${title}</h2><div class="desc">${desc}</div><div class="stage">${html}</div>`;setMsg('')}
+function goNext(from){if(from!==stage||advancingFor===stage)return;advancingFor=stage;next()}
 function next(){cleanup();stage++;$('fill').style.width=(stage/stages.length*100)+'%';
  if(stage>=stages.length)return finish();
  $('stageLabel').textContent=`手続き ${stage+1} / ${stages.length}`;stages[stage]();}
 function fail(t){fails++;setMsg(t)}
-function startGame(){stages=[...allStages].sort(()=>Math.random()-.5).slice(0,12);stage=-1;fails=0;start=Date.now();clearInterval(timer);timer=setInterval(()=>$('timeLabel').textContent=((Date.now()-start)/1000).toFixed(1)+'秒',100);next()}
+function startGame(){stages=[...allStages].sort(()=>Math.random()-.5).slice(0,12);stage=-1;advancingFor=-1;fails=0;start=Date.now();clearInterval(timer);timer=setInterval(()=>$('timeLabel').textContent=((Date.now()-start)/1000).toFixed(1)+'秒',100);next()}
 function title(){cleanup();$('stageLabel').textContent='受付前';$('fill').style.width='0';C.innerHTML=`<div class="center"><div class="big">🚫</div><h2>アカウントが停止されています</h2><p class="desc">理由：規約違反の疑い<br>心当たり：ありません<br><br>異議申し立てフォームは、なぜかプレイヤーの手助けなしには送信できません。</p><button onclick="startGame()">異議申し立てを開始する</button></div>`;setMsg('')}
-function sRobot(){shell('1. 本人確認','「私はロボットではありません」にチェックしてください。チェックボックスは少し人見知りです。','<button id="box" class="flee" style="left:20px;top:80px;background:#fff;color:#222">☐ 私はロボットではありません</button>');
- let n=0;const b=$('box');b.onclick=()=>{n++;if(n<6){b.style.left=Math.random()*65+'%';b.style.top=Math.random()*220+'px';fail(['あっ、逃げた','本人確認を拒否しています','もう少しです','チェックボックスが警戒中','あと1回！'][n-1])}else{b.textContent='☑ 私はロボットではありません';setTimeout(next,450)}}}
-function sCaptcha(){const items=['🚦','🚗','🍎','🚦','🐸','🚲','🚦','🌙','🍰'],ans=new Set([0,3,6]);shell('2. 画像認証','信号機が写っているマスをすべて選んでください。','<div class="grid">'+items.map((x,i)=>`<button class="tile" data-i="${i}">${x}</button>`).join('')+'</div><p class="center"><button id="ok">確認</button></p>');
+function sRobot(){const my=stage;shell('1. 本人確認','「私はロボットではありません」にチェックしてください。チェックボックスは少し人見知りです。','<button id="box" class="flee" style="left:20px;top:80px;background:#fff;color:#222">☐ 私はロボットではありません</button>');
+ let n=0;const b=$('box');b.onclick=()=>{n++;if(n<6){b.style.left=Math.random()*Math.max(0,b.parentElement.clientWidth-b.offsetWidth)+'px';b.style.top=Math.random()*220+'px';fail(['あっ、逃げた','本人確認を拒否しています','もう少しです','チェックボックスが警戒中','あと1回！'][n-1])}else{b.textContent='☑ 私はロボットではありません';setTimeout(()=>goNext(my),450)}}}
+function sCaptcha(){const my=stage;const items=['🚦','🚗','🍎','🚦','🐸','🚲','🚦','🌙','🍰'],ans=new Set([0,3,6]);shell('2. 画像認証','信号機が写っているマスをすべて選んでください。','<div class="grid">'+items.map((x,i)=>`<button class="tile" data-i="${i}">${x}</button>`).join('')+'</div><p class="center"><button id="ok">確認</button></p>');
  const sel=new Set();document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{let i=+t.dataset.i;t.classList.toggle('sel');sel.has(i)?sel.delete(i):sel.add(i)});
- $('ok').onclick=()=>{if(sel.size===3&&[...ans].every(i=>sel.has(i)))next();else fail('認証に失敗しました。信号機は3つあります。')}}
-function sForm(){shell('3. 申し立てフォーム','必要事項を入力してください。送信ボタンは入力中に移動します。','<input id="name" name="appeal_account_x7" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="アカウント名（架空の名前でOK）"><input id="mail" name="appeal_contact_q9" type="text" inputmode="email" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="メールアドレス（架空でOK）"><textarea id="why" name="appeal_reason_z3" autocomplete="off" autocorrect="off" spellcheck="false" rows="3" placeholder="誤BANだと思う理由"></textarea><button id="send">送信する</button>');
+ $('ok').onclick=()=>{if(sel.size===3&&[...ans].every(i=>sel.has(i)))goNext(my);else fail('認証に失敗しました。信号機は3つあります。')}}
+function sForm(){const my=stage;shell('3. 申し立てフォーム','必要事項を入力してください。送信ボタンは入力中に移動します。','<input id="name" name="appeal_account_x7" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="アカウント名（架空の名前でOK）"><input id="mail" name="appeal_contact_q9" type="text" inputmode="email" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="メールアドレス（架空でOK）"><textarea id="why" name="appeal_reason_z3" autocomplete="off" autocorrect="off" spellcheck="false" rows="3" placeholder="誤BANだと思う理由"></textarea><button id="send">送信する</button>');
  let moved=false;const b=$('send');b.onpointerenter=()=>{if(!moved&&Math.random()<.8){moved=true;b.style.transform=`translateX(${Math.random()<.5?-70:70}px)`;setTimeout(()=>b.style.transform='',700)}};
- b.onclick=()=>{if(!$('name').value||!$('mail').value.includes('@')||$('why').value.length<3)fail('入力が不足しています（名前・@付きメール・理由3文字以上）');else next()}}
-function sPassword(){shell('4. パスワード再設定','新しいパスワードを設定してください。条件はあとから増えます。','<input id="pw" name="appeal_pw_k4" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="新しいパスワード（架空でOK）"><div id="rules" class="desc"></div><button id="ok">設定する</button>');
+ b.onclick=()=>{if(!$('name').value||!$('mail').value.includes('@')||$('why').value.length<3)fail('入力が不足しています（名前・@付きメール・理由3文字以上）');else goNext(my)}}
+function sPassword(){const my=stage;shell('4. パスワード再設定','新しいパスワードを設定してください。条件はあとから増えます。','<input id="pw" name="appeal_pw_k4" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.readOnly=false" placeholder="新しいパスワード（架空でOK）"><div id="rules" class="desc"></div><button id="ok">設定する</button>');
  const rules=[['8文字以上',v=>v.length>=8],['数字を含む',v=>/\d/.test(v)],['大文字を含む',v=>/[A-Z]/.test(v)],['記号を含む',v=>/[^A-Za-z0-9]/.test(v)],['「BAN」を含む',v=>v.includes('BAN')],['数字の合計が10',v=>[...v].filter(c=>/\d/.test(c)).reduce((a,c)=>a+ +c,0)===10]];
  const draw=()=>{$('rules').innerHTML=rules.map(([t,f])=>(f($('pw').value)?'✅ ':'⬜ ')+t).join('<br>')};$('pw').oninput=draw;draw();
- $('ok').onclick=()=>rules.every(([,f])=>f($('pw').value))?next():fail('条件を満たしていません。例：BANabc!19')}
-function sTerms(){shell('5. 利用規約','最後まで読んでから同意してください。スクロールは本人の意思を尊重します。','<div class="scrollbox" id="sb"></div><p class="center"><button id="agree" disabled>同意する</button></p>');
+ $('ok').onclick=()=>rules.every(([,f])=>f($('pw').value))?goNext(my):fail('条件を満たしていません。例：BANabc!19')}
+function sTerms(){const my=stage;shell('5. 利用規約','最後まで読んでから同意してください。スクロールは本人の意思を尊重します。','<div class="scrollbox" id="sb"></div><p class="center"><button id="agree" disabled>同意する</button></p>');
  $('sb').innerHTML=Array.from({length:45},(_,i)=>`第${i+1}条　運営は、運営の判断により、判断を変更する判断を行う場合があります。<br>`).join('')+'<b>―― 以上です。お疲れさまでした。</b>';
  $('sb').onscroll=e=>{const s=e.target;if(s.scrollTop+s.clientHeight>s.scrollHeight-8)$('agree').disabled=false};
- $('agree').onclick=next}
-function sQueue(){let n=128;shell('6. サポート待機列','順番が来るまで「接続を維持」し続けてください。0になったら次へ進みます。','<div class="queue" id="q">128</div><p class="center"><button id="keep">接続を維持する</button></p>');
+ $('agree').onclick=()=>goNext(my)}
+function sQueue(){const my=stage;let n=128;shell('6. サポート待機列','順番が来るまで「接続を維持」し続けてください。0になったら次へ進みます。','<div class="queue" id="q">128</div><p class="center"><button id="keep">接続を維持する</button></p>');
  const iv=setInterval(()=>{n=Math.min(160,n+3);$('q').textContent=n},900);cleanups.push(()=>clearInterval(iv));
- $('keep').onclick=()=>{n-=16;if(n<=0){$('q').textContent='0';setTimeout(next,400)}else $('q').textContent=n}}
-function sEvidence(){shell('7. 証拠ファイル提出','📄証拠ファイルを、逃げるフォルダに入れてください。証拠を3回タップすると捕まります。','<button id="folder" class="flee" style="left:55%;top:30px;font-size:64px;background:none">📁</button><button id="doc" class="flee" style="left:10%;top:170px;font-size:54px;background:none">📄</button>');
+ $('keep').onclick=()=>{n-=16;if(n<=0){$('q').textContent='0';setTimeout(()=>goNext(my),400)}else $('q').textContent=n}}
+function sEvidence(){const my=stage;shell('7. 証拠ファイル提出','📄証拠ファイルを、逃げるフォルダに入れてください。証拠を3回タップすると捕まります。','<button id="folder" class="flee" style="left:55%;top:30px;font-size:64px;background:none">📁</button><button id="doc" class="flee" style="left:10%;top:170px;font-size:54px;background:none">📄</button>');
  let hits=0;const d=$('doc'),f=$('folder');
- d.onclick=()=>{hits++;d.style.left=Math.random()*70+'%';d.style.top=(120+Math.random()*140)+'px';if(hits>=3){d.style.left='58%';d.style.top='45px';setMsg('証拠を提出しました');setTimeout(next,600)}else fail(`証拠が逃げました（${hits}/3）`)};
+ d.onclick=()=>{hits++;d.style.left=Math.random()*70+'%';d.style.top=(120+Math.random()*140)+'px';if(hits>=3){d.style.left='58%';d.style.top='45px';setMsg('証拠を提出しました');setTimeout(()=>goNext(my),600)}else fail(`証拠が逃げました（${hits}/3）`)};
  f.onclick=()=>{f.style.left=Math.random()*70+'%';fail('フォルダも逃げます')}}
-function sTiming(){shell('8. 送信タイミング','針が緑のゾーンにある瞬間に送信してください。3回成功が必要です。','<div class="timing"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div><p class="center" style="margin-top:28px"><button id="hit">今だ！送信</button></p><div class="center" id="score">成功 0 / 3</div>');
+function sTiming(){const my=stage;shell('8. 送信タイミング','針が緑のゾーンにある瞬間に送信してください。3回成功が必要です。','<div class="timing"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div><p class="center" style="margin-top:28px"><button id="hit">今だ！送信</button></p><div class="center" id="score">成功 0 / 3</div>');
  let pos=0,dir=1,score=0,z=20+Math.random()*55;const place=()=>{$('zone').style.left=z+'%';$('zone').style.width='16%'};place();
  const iv=setInterval(()=>{pos+=dir*1.7;if(pos>98||pos<0)dir*=-1;$('needle').style.left=pos+'%'},16);cleanups.push(()=>clearInterval(iv));
- $('hit').onclick=()=>{if(pos>=z&&pos<=z+16){score++;$('score').textContent=`成功 ${score} / 3`;z=10+Math.random()*70;place();if(score>=3)setTimeout(next,350)}else fail('タイミングがずれました。送信は保留されました。')}}
-function sFake(){shell('9. 本物の送信ボタン','本物の送信ボタンは1つだけです。よく見てください。','<div class="fakeRow" id="row"></div>');
+ $('hit').onclick=()=>{if(pos>=z&&pos<=z+16){score++;$('score').textContent=`成功 ${score} / 3`;z=10+Math.random()*70;place();if(score>=3)setTimeout(()=>goNext(my),350)}else fail('タイミングがずれました。送信は保留されました。')}}
+function sFake(){const my=stage;shell('9. 本物の送信ボタン','本物の送信ボタンは1つだけです。よく見てください。','<div class="fakeRow" id="row"></div>');
  const labels=['送信する','送信する','送信する','送信する','送信する','送信する','送信する','送信する','送信する','送信する','送信する','送信する'];const real=Math.floor(Math.random()*labels.length);
- labels.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t+(i===real?'':'');b.title=i===real?'本物':'偽物';b.onclick=()=>i===real?next():fail(['それは広告でした','下書き保存でした','アンケートでした','閉じるボタンでした'][Math.floor(Math.random()*4)]);$('row').appendChild(b)});
+ labels.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t+(i===real?'':'');b.title=i===real?'本物':'偽物';b.onclick=()=>i===real?goNext(my):fail(['それは広告でした','下書き保存でした','アンケートでした','閉じるボタンでした'][Math.floor(Math.random()*4)]);$('row').appendChild(b)});
  setMsg('ヒント：本物だけ、ほんの少し色が違います。');document.querySelectorAll('#row button')[real].style.background='#33406b'}
-function sType(){const phrase='私は規約に違反していません';shell('10. 誓約文の入力','次の文を正確に入力してください。コピー防止のため、たまに文字が入れ替わります。',`<p class="center" style="font-size:22px;font-weight:800">${phrase}</p><input id="t" name="appeal_oath_m8" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ここに入力"><button id="ok">誓約する</button>`);
- let swapped=false;$('t').oninput=e=>{if(!swapped&&e.target.value.length===8){swapped=true;let v=e.target.value;e.target.value=v.slice(0,5)+v[7]+v[6]+v.slice(8);fail('入力が自動整形されました')}};
- $('ok').onclick=()=>$('t').value===phrase?next():fail('文が一致しません。入れ替わった文字を直してください。')}
-function sSlider(){shell('11. 審査スライダー','スライダーをちょうど「50」に合わせてください。手が震える仕様です。','<div class="queue" id="v">0</div><div class="sliderWrap"><input type="range" id="r" min="0" max="100" value="0"></div><p class="center"><button id="ok">この値で提出</button></p>');
+function sType(){const my=stage;const phrase='私は規約に違反していません';shell('10. 誓約文の入力','次の文を正確に入力してください。コピー防止のため、たまに文字が入れ替わります。',`<p class="center" style="font-size:22px;font-weight:800">${phrase}</p><input id="t" name="appeal_oath_m8" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ここに入力"><button id="ok">誓約する</button>`);
+ let swapped=false;$('t').oninput=e=>{if(!swapped&&e.target.value.length===8){swapped=true;let v=e.target.value;e.target.value=v.slice(0,5)+v[6]+v[5]+v.slice(7);fail('入力が自動整形されました')}};
+ $('ok').onclick=()=>$('t').value===phrase?goNext(my):fail('文が一致しません。入れ替わった文字を直してください。')}
+function sSlider(){const my=stage;shell('11. 審査スライダー','スライダーをちょうど「50」に合わせてください。手が震える仕様です。','<div class="queue" id="v">0</div><div class="sliderWrap"><input type="range" id="r" min="0" max="100" value="0"></div><p class="center"><button id="ok">この値で提出</button></p>');
  $('r').oninput=e=>{let v=+e.target.value;if(Math.random()<.35)v=Math.max(0,Math.min(100,v+(Math.random()<.5?-3:3)));e.target.value=v;$('v').textContent=v};
- $('ok').onclick=()=>+$('r').value===50?next():fail('50ではありません。現在 '+$('r').value+' です。')}
-function sFinal(){shell('12. 最終審査','審査ゲージを100%まで押し上げてください。連打できますが、放置すると下がります。','<div class="queue" id="p">0%</div><p class="center"><button id="push" class="pink" style="font-size:24px;padding:22px 34px">審査を進める！</button></p>');
+ $('ok').onclick=()=>+$('r').value===50?goNext(my):fail('50ではありません。現在 '+$('r').value+' です。')}
+function sFinal(){const my=stage;shell('12. 最終審査','審査ゲージを100%まで押し上げてください。連打できますが、放置すると下がります。','<div class="queue" id="p">0%</div><p class="center"><button id="push" class="pink" style="font-size:24px;padding:22px 34px">審査を進める！</button></p>');
  let p=0;const iv=setInterval(()=>{p=Math.max(0,p-1);$('p').textContent=p+'%'},180);cleanups.push(()=>clearInterval(iv));
- $('push').onclick=()=>{p+=4;$('p').textContent=Math.min(100,p)+'%';if(p>=100){$('p').textContent='100%';setTimeout(next,500)}}}
+ $('push').onclick=()=>{p+=4;$('p').textContent=Math.min(100,p)+'%';if(p>=100){$('p').textContent='100%';setTimeout(()=>goNext(my),500)}}}
 
-function sMole(){shell('13. サポート担当を捕まえろ','出てくる🎧を5回タップしてください。💣は押さないでください。','<div class="grid" id="g"></div><div class="center" id="sc">0 / 5</div>');
- let score=0;const g=$('g');for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent='⬛';b.onclick=()=>{if(b.textContent==='🎧'){score++;b.textContent='⬛';$('sc').textContent=score+' / 5';if(score>=5)setTimeout(next,300)}else if(b.textContent==='💣')fail('爆発しました。担当者は逃げました。')};g.appendChild(b)}
+function sMole(){const my=stage;shell('13. サポート担当を捕まえろ','出てくる🎧を5回タップしてください。💣は押さないでください。','<div class="grid" id="g"></div><div class="center" id="sc">0 / 5</div>');
+ let score=0;const g=$('g');for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent='⬛';b.onclick=()=>{if(b.textContent==='🎧'){score++;b.textContent='⬛';$('sc').textContent=score+' / 5';if(score>=5)setTimeout(()=>goNext(my),300)}else if(b.textContent==='💣')fail('爆発しました。担当者は逃げました。')};g.appendChild(b)}
  const iv=setInterval(()=>{[...g.children].forEach(b=>b.textContent='⬛');const a=Math.floor(Math.random()*9);let c;do{c=Math.floor(Math.random()*9)}while(c===a);g.children[a].textContent='🎧';g.children[c].textContent='💣'},750);cleanups.push(()=>clearInterval(iv))}
-function sMemory(){shell('14. 認証コードを覚えろ','光る順番を覚えて、同じ順に押してください。','<div class="grid" id="g"></div><p class="center" id="st">よく見て…</p>');
+function sMemory(){const my=stage;shell('14. 認証コードを覚えろ','光る順番を覚えて、同じ順に押してください。わからなくなったら何度でも見直せます。','<div class="grid" id="g"></div><p class="center" id="st">よく見て…</p><p class="center"><button id="replay" class="ghost" disabled>もう一度見せて</button></p>');
  const seq=Array.from({length:5},()=>Math.floor(Math.random()*9));let input=[],ready=false;const g=$('g');
- for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent='●';b.onclick=()=>{if(!ready)return;flash(i);if(i===seq[input.length]){input.push(i);if(input.length===seq.length)setTimeout(next,400)}else{input=[];fail('順番が違います。最初から入力してください。')}};g.appendChild(b)}
- const flash=i=>{g.children[i].style.background='#ffd166';setTimeout(()=>g.children[i].style.background='',260)};
- seq.forEach((v,i)=>setTimeout(()=>flash(v),500+i*550));setTimeout(()=>{ready=true;$('st').textContent='同じ順に押してください'},500+seq.length*550)}
-function sOdd(){shell('15. 異変探し','1つだけ違う絵文字を探してください。','<div class="grid" id="g"></div>');
- const odd=Math.floor(Math.random()*9),g=$('g');for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent=i===odd?'🐸':'🐢';b.onclick=()=>i===odd?next():fail('それは普通のカメです');g.appendChild(b)}}
-function sTarget(){shell('16. 送信アイコンを狙え','動き回る✉️を5回タップしてください。','<button id="t" class="flee" style="left:40%;top:100px;font-size:56px;background:none">✉️</button><div class="center" id="sc">0 / 5</div>');
+ const flash=i=>{g.children[i].style.background='#ffd166';setTimeout(()=>{if(g.children[i])g.children[i].style.background=''},260)};
+ const show=()=>{ready=false;input=[];$('replay').disabled=true;$('st').textContent='よく見て…';seq.forEach((v,i)=>setTimeout(()=>flash(v),500+i*550));setTimeout(()=>{if(stage!==my)return;ready=true;$('replay').disabled=false;$('st').textContent='同じ順に押してください（0 / 5）'},500+seq.length*550)};
+ for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent='●';b.onclick=()=>{if(!ready)return;flash(i);if(i===seq[input.length]){input.push(i);$('st').textContent='同じ順に押してください（'+input.length+' / 5）';if(input.length===seq.length)setTimeout(()=>goNext(my),400)}else{input=[];$('st').textContent='同じ順に押してください（0 / 5）';fail('順番が違います。「もう一度見せて」でも確認できます。')}};g.appendChild(b)}
+ $('replay').onclick=show;show()}
+function sOdd(){const my=stage;shell('15. 異変探し','1つだけ違う絵文字を探してください。','<div class="grid" id="g"></div>');
+ const odd=Math.floor(Math.random()*9),g=$('g');for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile';b.textContent=i===odd?'🐸':'🐢';b.onclick=()=>i===odd?goNext(my):fail('それは普通のカメです');g.appendChild(b)}}
+function sTarget(){const my=stage;shell('16. 送信アイコンを狙え','動き回る✉️を5回タップしてください。','<button id="t" class="flee" style="left:40%;top:100px;font-size:56px;background:none">✉️</button><div class="center" id="sc">0 / 5</div>');
  let score=0;const b=$('t');const move=()=>{b.style.left=Math.random()*75+'%';b.style.top=Math.random()*230+'px'};const iv=setInterval(move,900);cleanups.push(()=>clearInterval(iv));
- b.onclick=()=>{score++;$('sc').textContent=score+' / 5';move();if(score>=5)setTimeout(next,300)}}
-function sMath(){const a=3+Math.floor(Math.random()*20),b=3+Math.floor(Math.random()*20);shell('17. 計算認証',`${a} + ${b} はいくつですか？`,'<input id="a" inputmode="numeric" autocomplete="off" placeholder="答え"><button id="ok">確認</button>');
- $('ok').onclick=()=>+$('a').value===a+b?next():fail('計算が合いません')}
-function sOrder(){shell('18. 書類番号順','1から9まで順番に押してください。','<div class="grid" id="g"></div>');
+ b.onclick=()=>{score++;$('sc').textContent=score+' / 5';move();if(score>=5)setTimeout(()=>goNext(my),300)}}
+function sMath(){const my=stage;const a=3+Math.floor(Math.random()*20),b=3+Math.floor(Math.random()*20);shell('17. 計算認証',`${a} + ${b} はいくつですか？`,'<input id="a" inputmode="numeric" autocomplete="off" placeholder="答え"><button id="ok">確認</button>');
+ $('ok').onclick=()=>+$('a').value===a+b?goNext(my):fail('計算が合いません')}
+function sOrder(){const my=stage;shell('18. 書類番号順','1から9まで順番に押してください。','<div class="grid" id="g"></div>');
  let cur=1;const nums=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5),g=$('g');
- nums.forEach(n=>{const b=document.createElement('button');b.className='tile';b.textContent=n;b.onclick=()=>{if(n===cur){b.disabled=true;b.style.opacity=.35;cur++;if(cur>9)setTimeout(next,300)}else fail('次は '+cur+' です')};g.appendChild(b)})}
-function sReaction(){shell('19. 反応速度確認','ボタンが緑になったらすぐ押してください。早押しは失格です。','<p class="center" style="margin-top:70px"><button id="b" style="font-size:26px;padding:34px 48px;background:#8a2be2">待って…</button></p>');
- let ready=false,at=0;const to=setTimeout(()=>{ready=true;at=Date.now();$('b').textContent='今だ！';$('b').style.background='#35d07f'},1200+Math.random()*2500);cleanups.push(()=>clearTimeout(to));
- $('b').onclick=()=>{if(!ready)fail('早押しです。まだ緑ではありません。');else if(Date.now()-at>900){fails++;setTimeout(sReaction,600);setMsg('遅すぎました。もう一度いきます。')}else next()}}
-function sBalance(){shell('20. 審査バランス','針を真ん中の緑ゾーンに3秒キープしてください。左右ボタンで調整できます。','<div class="timing"><div class="zone" style="left:42%;width:16%"></div><div class="needle" id="n"></div></div><p class="center" style="margin-top:24px"><button id="l">◀ 左</button> <button id="r">右 ▶</button></p><div class="center" id="sc">キープ 0.0 / 3.0秒</div>');
- let pos=50,vel=1.2,keep=0;const iv=setInterval(()=>{pos+=vel;vel+=(Math.random()-.5)*.35;pos=Math.max(0,Math.min(100,pos));$('n').style.left=pos+'%';if(pos>=42&&pos<=58){keep+=.1;if(keep>=3){clearInterval(iv);next()}}else keep=Math.max(0,keep-.05);$('sc').textContent='キープ '+keep.toFixed(1)+' / 3.0秒'},100);cleanups.push(()=>clearInterval(iv));
+ nums.forEach(n=>{const b=document.createElement('button');b.className='tile';b.textContent=n;b.onclick=()=>{if(n===cur){b.disabled=true;b.style.opacity=.35;cur++;if(cur>9)setTimeout(()=>goNext(my),300)}else fail('次は '+cur+' です')};g.appendChild(b)})}
+function sReaction(){const my=stage;shell('19. 反応速度確認','ボタンが緑になったらすぐ押してください。早押しは失格です。','<p class="center" style="margin-top:70px"><button id="b" style="font-size:26px;padding:34px 48px;background:#8a2be2">待って…</button></p>');
+ let ready=false,at=0,retrying=false;const to=setTimeout(()=>{ready=true;at=Date.now();$('b').textContent='今だ！';$('b').style.background='#35d07f'},1200+Math.random()*2500);cleanups.push(()=>clearTimeout(to));
+ $('b').onclick=()=>{if(retrying)return;if(!ready)fail('早押しです。まだ緑ではありません。');else if(Date.now()-at>900){retrying=true;fails++;setTimeout(()=>{if(my===stage)sReaction()},600);setMsg('遅すぎました。もう一度いきます。')}else goNext(my)}}
+function sBalance(){const my=stage;shell('20. 審査バランス','針を真ん中の緑ゾーンに3秒キープしてください。左右ボタンで調整できます。','<div class="timing"><div class="zone" style="left:42%;width:16%"></div><div class="needle" id="n"></div></div><p class="center" style="margin-top:24px"><button id="l">◀ 左</button> <button id="r">右 ▶</button></p><div class="center" id="sc">キープ 0.0 / 3.0秒</div>');
+ let pos=50,vel=1.2,keep=0;const iv=setInterval(()=>{pos+=vel;vel+=(Math.random()-.5)*.35;pos=Math.max(0,Math.min(100,pos));$('n').style.left=pos+'%';if(pos>=42&&pos<=58){keep+=.1;if(keep>=3){clearInterval(iv);goNext(my);return}}else keep=Math.max(0,keep-.05);$('sc').textContent='キープ '+keep.toFixed(1)+' / 3.0秒'},100);cleanups.push(()=>clearInterval(iv));
  $('l').onclick=()=>vel-=1.1;$('r').onclick=()=>vel+=1.1}
-function sStars(){shell('21. 星を集めろ','⭐を全部集めてください。💣を押すと星が戻ります。','<div class="grid" id="g"></div>');
+function sStars(){const my=stage;shell('21. 星を集めろ','⭐を全部集めてください。💣を押すと星が戻ります。','<div class="grid" id="g"></div>');
  const cells=['⭐','⭐','⭐','⭐','⭐','💣','⬛','⬛','⬛'].sort(()=>Math.random()-.5);let left=5;const g=$('g');
- cells.forEach(v=>{const b=document.createElement('button');b.className='tile';b.textContent='？';b.onclick=()=>{if(b.dataset.done)return;b.textContent=v;if(v==='⭐'){b.dataset.done=1;left--;if(!left)setTimeout(next,350)}else if(v==='💣'){fail('爆発！星が隠れ直しました');[...g.children].forEach(x=>{if(x.textContent==='⭐'){x.textContent='？';delete x.dataset.done}});left=5}};g.appendChild(b)})}
-function sCode(){const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+ cells.forEach(v=>{const b=document.createElement('button');b.className='tile';b.textContent='？';b.onclick=()=>{if(b.dataset.done)return;b.textContent=v;if(v==='⭐'){b.dataset.done=1;left--;if(!left)setTimeout(()=>goNext(my),350)}else if(v==='💣'){fail('爆発！星が隠れ直しました');[...g.children].forEach(x=>{if(x.textContent==='⭐'){x.textContent='？';delete x.dataset.done}});left=5}};g.appendChild(b)})}
+function sCode(){const my=stage;const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
  shell('22. 確認コード入力','表示されたコードを入力してください。','<div class="queue" style="letter-spacing:.18em">'+code+'</div><input id="a" autocomplete="off" autocapitalize="characters" placeholder="コード"><button id="ok">確認</button>');
- $('ok').onclick=()=>$('a').value.toUpperCase()===code?next():fail('コードが一致しません')}
-function sHold(){shell('23. 長押し確認','ボタンを3秒間押し続けてください。離すと最初からです。','<p class="center" style="margin-top:60px"><button id="b" style="font-size:24px;padding:34px 44px">押し続ける</button></p><div class="center" id="sc">0.0 / 3.0秒</div>');
- let t0=0,iv=null;const b=$('b');const stop=()=>{clearInterval(iv);iv=null;if(t0&&Date.now()-t0<3000)fail('離してしまいました');t0=0;$('sc').textContent='0.0 / 3.0秒'};
- b.onpointerdown=e=>{e.preventDefault();t0=Date.now();iv=setInterval(()=>{const e2=(Date.now()-t0)/1000;$('sc').textContent=Math.min(3,e2).toFixed(1)+' / 3.0秒';if(e2>=3){clearInterval(iv);next()}},50)};
+ $('ok').onclick=()=>$('a').value.toUpperCase()===code?goNext(my):fail('コードが一致しません')}
+function sHold(){const my=stage;shell('23. 長押し確認','ボタンを3秒間押し続けてください。離すと最初からです。','<p class="center" style="margin-top:60px"><button id="b" style="font-size:24px;padding:34px 44px">押し続ける</button></p><div class="center" id="sc">0.0 / 3.0秒</div>');
+ let t0=0,iv=null;const b=$('b');const stop=()=>{clearInterval(iv);iv=null;if(!t0)return;if(Date.now()-t0<3000)fail('離してしまいました');t0=0;const sc=$('sc');if(sc)sc.textContent='0.0 / 3.0秒'};
+ b.onpointerdown=e=>{e.preventDefault();t0=Date.now();iv=setInterval(()=>{const e2=(Date.now()-t0)/1000;$('sc').textContent=Math.min(3,e2).toFixed(1)+' / 3.0秒';if(e2>=3){clearInterval(iv);t0=0;goNext(my)}},50)};
  b.onpointerup=stop;b.onpointerleave=stop;cleanups.push(()=>clearInterval(iv))}
-function sSort(){shell('24. ファイル整理','小さいファイルから順に押してください。','<div class="fakeRow" id="row"></div>');
+function sSort(){const my=stage;shell('24. ファイル整理','小さいファイルから順に押してください。','<div class="fakeRow" id="row"></div>');
  const files=[['証拠A',3],['証拠B',17],['証拠C',42],['証拠D',88],['証拠E',150],['証拠F',999]].sort(()=>Math.random()-.5);let cur=0;const order=[...files].sort((a,b)=>a[1]-b[1]);
- files.forEach(([name,size])=>{const b=document.createElement('button');b.textContent=`📄 ${name}（${size}KB）`;b.onclick=()=>{if(order[cur][0]===name){b.disabled=true;cur++;if(cur===files.length)setTimeout(next,300)}else fail('もっと小さいファイルがあります')};$('row').appendChild(b)})}
+ files.forEach(([name,size])=>{const b=document.createElement('button');b.textContent=`📄 ${name}（${size}KB）`;b.onclick=()=>{if(order[cur][0]===name){b.disabled=true;cur++;if(cur===files.length)setTimeout(()=>goNext(my),300)}else fail('もっと小さいファイルがあります')};$('row').appendChild(b)})}
 
 function finish(){cleanup();clearInterval(timer);$('fill').style.width='100%';$('stageLabel').textContent='審査完了';
  const sec=((Date.now()-start)/1000).toFixed(1);
