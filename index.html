@@ -114,9 +114,9 @@ function sReaction(){const my=stage,ep=epoch;shell('19. 反応速度確認','ボ
 function sBalance(){const my=stage;shell('20. 審査バランス','針を真ん中の緑ゾーンに'+(2+D()*2).toFixed(1)+'秒キープしてください。左右ボタンで調整できます。','<div class="timing"><div class="zone" style="left:42%;width:16%"></div><div class="needle" id="n"></div></div><p class="center" style="margin-top:24px"><button id="l">◀ 左</button> <button id="r">右 ▶</button></p><div class="center" id="sc">キープ 0.0 / '+(2+D()*2).toFixed(1)+'秒</div>');
  let pos=50,vel=1.2,keep=0;const zw=24-D()*12,zl=50-zw/2,need=2+D()*2;document.querySelector('.zone').style.left=zl+'%';document.querySelector('.zone').style.width=zw+'%';const iv=setInterval(()=>{pos+=vel;vel+=(Math.random()-.5)*(.2+D()*.35);pos=Math.max(0,Math.min(100,pos));$('n').style.left=pos+'%';if(pos>=zl&&pos<=zl+zw){keep+=.1;if(keep>=need){clearInterval(iv);goNext(my);return}}else keep=Math.max(0,keep-.05);$('sc').textContent='キープ '+keep.toFixed(1)+' / '+need.toFixed(1)+'秒'},100);cleanups.push(()=>clearInterval(iv));
  $('l').onclick=()=>vel-=1.1;$('r').onclick=()=>vel+=1.1}
-function sStars(){const my=stage;shell('21. 星を集めろ','⭐を全部集めてください。💣を押すと星が戻ります。','<div class="grid" id="g"></div>');
- const nb=1+Math.round(D()*2);let cells=[...Array(6-nb).fill('⭐'),...Array(nb).fill('💣'),'⬛','⬛','⬛'].sort(()=>Math.random()-.5);let left=6-nb;const g=$('g');
- cells.forEach((v,i)=>{const b=document.createElement('button');b.className='tile';b.textContent='？';b.onclick=()=>{if(b.dataset.done)return;const cur=cells[i];b.textContent=cur;if(cur==='⭐'){b.dataset.done=1;left--;if(!left)setTimeout(()=>goNext(my),350)}else if(cur==='💣'){fail('爆発！星が隠れ直して場所も変わりました');cells.sort(()=>Math.random()-.5);[...g.children].forEach(x=>{x.textContent='？';delete x.dataset.done});left=6-nb}};g.appendChild(b)})}
+function sStars(){const my=stage;shell('21. 申し立て資料を集めろ','🧾を全部集めてください。💣を押すと資料が戻ります。','<div class="grid" id="g"></div>');
+ const nb=1+Math.round(D()*2);let cells=[...Array(6-nb).fill('🧾'),...Array(nb).fill('💣'),'⬛','⬛','⬛'].sort(()=>Math.random()-.5);let left=6-nb,locked=false;const g=$('g');
+ cells.forEach((v,i)=>{const b=document.createElement('button');b.className='tile';b.textContent='？';b.onclick=()=>{if(locked||b.dataset.done)return;const cur=cells[i];b.textContent=cur;if(cur==='🧾'){b.dataset.done=1;left--;if(!left)setTimeout(()=>goNext(my),350)}else if(cur==='💣'){locked=true;b.style.borderColor='#ff6b81';b.style.background='#5a2436';fail('💣 爆弾！資料が隠れ直して場所も変わります');deadline+=1000;setTimeout(()=>{if(my!==stage)return;cells.sort(()=>Math.random()-.5);[...g.children].forEach(x=>{x.textContent='？';delete x.dataset.done;x.style.borderColor='';x.style.background=''});left=6-nb;locked=false},1000)}};g.appendChild(b)})}
 function sCode(){const my=stage;const code=Array.from({length:4+Math.round(D()*4)},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
  shell('22. 確認コード入力','表示されたコードを入力してください。','<div class="queue" style="letter-spacing:.12em;font-size:clamp(34px,11vw,76px);user-select:none;-webkit-user-select:none">'+code+'</div><input id="a" autocomplete="off" autocapitalize="characters" placeholder="コード"><button id="ok">確認</button>');$('a').onpaste=$('a').ondrop=e=>{e.preventDefault();fail('貼り付けはできません。手で入力してください。')};
  $('ok').onclick=()=>$('a').value.toUpperCase()===code?goNext(my):fail('コードが一致しません')}
@@ -124,10 +124,22 @@ function sHold(){const my=stage;shell('23. 長押し確認','ボタンを'+(2+D(
  let t0=0,iv=null;const need=2+D()*2;const b=$('b');const stop=()=>{clearInterval(iv);iv=null;if(!t0)return;if(Date.now()-t0<need*1000)fail('離してしまいました');t0=0;const sc=$('sc');if(sc)sc.textContent='0.0 / '+need.toFixed(1)+'秒'};
  b.onpointerdown=e=>{e.preventDefault();t0=Date.now();iv=setInterval(()=>{const e2=(Date.now()-t0)/1000;$('sc').textContent=Math.min(need,e2).toFixed(1)+' / '+need.toFixed(1)+'秒';if(e2>=need){clearInterval(iv);t0=0;goNext(my)}},50)};
  b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault();cleanups.push(()=>clearInterval(iv))}
-function sSort(){const my=stage;shell('24. ファイル整理','小さいファイルから順に押してください。','<div class="fakeRow" id="row"></div>');
- const cnt=4+Math.round(D()*4);const sizeSet=new Set();while(sizeSet.size<cnt)sizeSet.add(2+Math.floor(Math.random()*900));const sizes=[...sizeSet];const files=Array.from({length:cnt},(_,i)=>['証拠'+String.fromCharCode(65+i),sizes[i]]).sort(()=>Math.random()-.5);let cur=0;const order=[...files].sort((a,b)=>a[1]-b[1]);
- files.forEach(([name,size])=>{const b=document.createElement('button');b.style.fontSize='13px';b.textContent=`📄 ${name}（${size}KB）`;b.onclick=()=>{if(order[cur][0]===name){b.disabled=true;cur++;if(cur===files.length)setTimeout(()=>goNext(my),300)}else fail('もっと小さいファイルがあります')};$('row').appendChild(b)})}
-
+function sSort(){const my=stage;const types=[['画像',['png','jpg','gif']],['音声',['mp3','wav','ogg']],['文書',['pdf','txt','docx']],['動画',['mp4','mov','webm']]];
+ const ti=Math.floor(Math.random()*types.length);const [tname,exts]=types[ti];const otherExts=types.filter((_,i)=>i!==ti).flatMap(t=>t[1]);
+ const cnt=6+Math.round(D()*6),need=2+Math.round(D()*2);
+ shell('24. ファイル整理',tname+'ファイルだけを全部選んでください（'+need+'個あります）。間違えると並びが変わって最初からになります。','<div class="fakeRow" id="row"></div><div class="center" id="sc" style="margin-top:12px">0 / '+need+'</div>');
+ const bases=['証拠','記録','資料','提出','確認','添付','控え','原本','写し','メモ','一覧','報告'];
+ const mk=(ok)=>{const ext=ok?exts[Math.floor(Math.random()*exts.length)]:otherExts[Math.floor(Math.random()*otherExts.length)];
+  return{name:bases[Math.floor(Math.random()*bases.length)]+'_'+Math.floor(10+Math.random()*89)+'.'+ext,ok}};
+ let files=[];for(let i=0;i<need;i++)files.push(mk(true));for(let i=need;i<cnt;i++)files.push(mk(false));
+ // ensure unique names
+ const seen=new Set();files.forEach(f=>{while(seen.has(f.name))f.name=f.name.replace(/\d+\./,Math.floor(10+Math.random()*89)+'.');seen.add(f.name)});
+ let found=0;const row=$('row');
+ const draw=()=>{row.innerHTML='';files.sort(()=>Math.random()-.5).forEach(f=>{const b=document.createElement('button');b.style.fontSize='13px';b.textContent='📄 '+f.name;
+  b.onclick=()=>{if(f.ok){b.disabled=true;b.style.opacity=.35;found++;$('sc').textContent=found+' / '+need;if(found===need)setTimeout(()=>goNext(my),300)}
+   else{found=0;$('sc').textContent='0 / '+need;fail('それは'+tname+'ファイルではありません。並びが変わりました。');draw()}};
+  row.appendChild(b)})};
+ draw()}
 function sChat(){const my=stage,ep=epoch;shell('25. オペレーターとのチャット','サポート担当者とチャットしています。審査が進む返信を選んでください。','<div class="chat" id="chat"></div><div class="choices" id="choices"></div>');
  const rounds=[
   ['こんにちは。どのようなご用件でしょうか？',['誤って停止されたと思うので、確認をお願いします','今すぐ解除してください','BANされる覚えしかありません']],
@@ -143,7 +155,7 @@ function sChat(){const my=stage,ep=epoch;shell('25. オペレーターとのチ�
    else{fail('オペレーターが困っています');setTimeout(()=>{if(ep!==epoch)return;add('👤 オペレーター：そのご要望にはお応えできません。もう一度お選びください。','op');setTimeout(()=>ask(false),550)},550)}};choices.appendChild(b)})};
  ask()}
 
-const debugNames=[[sRobot,'本人確認（逃げるチェック）'],[sCaptcha,'画像認証'],[sForm,'申し立てフォーム'],[sPassword,'パスワード再設定'],[sTerms,'利用規約'],[sQueue,'サポート待機列'],[sEvidence,'証拠ファイル提出'],[sTiming,'送信タイミング'],[sFake,'本物の送信ボタン'],[sType,'誓約文の入力'],[sSlider,'審査スライダー'],[sFinal,'最終審査'],[sMole,'サポート担当を捕まえろ'],[sMemory,'認証コードを覚えろ'],[sOdd,'異変探し'],[sTarget,'送信アイコンを狙え'],[sMath,'計算認証'],[sOrder,'書類番号順'],[sReaction,'反応速度確認'],[sBalance,'審査バランス'],[sStars,'星を集めろ'],[sCode,'確認コード入力'],[sHold,'長押し確認'],[sSort,'ファイル整理'],[sChat,'オペレーターとのチャット'],[sEndingDebug,'エンディング']];
+const debugNames=[[sRobot,'本人確認（逃げるチェック）'],[sCaptcha,'画像認証'],[sForm,'申し立てフォーム'],[sPassword,'パスワード再設定'],[sTerms,'利用規約'],[sQueue,'サポート待機列'],[sEvidence,'証拠ファイル提出'],[sTiming,'送信タイミング'],[sFake,'本物の送信ボタン'],[sType,'誓約文の入力'],[sSlider,'審査スライダー'],[sFinal,'最終審査'],[sMole,'サポート担当を捕まえろ'],[sMemory,'認証コードを覚えろ'],[sOdd,'異変探し'],[sTarget,'送信アイコンを狙え'],[sMath,'計算認証'],[sOrder,'書類番号順'],[sReaction,'反応速度確認'],[sBalance,'審査バランス'],[sStars,'申し立て資料を集めろ'],[sCode,'確認コード入力'],[sHold,'長押し確認'],[sSort,'ファイル整理'],[sChat,'オペレーターとのチャット'],[sEndingDebug,'エンディング']];
 function debugMenu(){debugEnding=false;cleanup();clearInterval(limitTimer);clearInterval(timer);debugSingle=true;$('stageLabel').textContent='デバッグモード';$('limitLabel').textContent='';$('timeLabel').textContent='0.0秒';$('fill').style.width='0';
  C.innerHTML='<h2>デバッグモード</h2><div class="desc">プレイしたいミニゲームを選んでください。難易度を選んでからミニゲームを選んでください。</div><p class="center" id="dbgd"></p><div class="choices" id="dbg"></div><p class="center"><button class="ghost" onclick="showTitle()">タイトルへ戻る</button></p>';setMsg('');
  [['序盤（やさしい）',0],['中盤',5],['終盤（むずかしい）',11]].forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.className=v===debugStage?'':'ghost';b.style.margin='0 4px';b.onclick=()=>{debugStage=v;debugMenu()};$('dbgd').appendChild(b)});
